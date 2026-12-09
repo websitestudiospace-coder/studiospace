@@ -7,6 +7,8 @@ import Instagram from "@/components/home/Instagram";
 import Press from "@/components/home/Press";
 import Footer from "@/components/home/Footer";
 import { getAllPressItems } from "@/lib/press";
+import { getAllProjects } from "@/lib/projects";
+import { getInstagramPosts } from "@/lib/instagram";
 import { DEFAULT_SHARE_IMAGE } from "@/lib/site";
 
 // Same title/description as the root layout's defaults.
@@ -34,7 +36,19 @@ export const metadata = {
 };
 
 export default async function Home() {
-  const pressItems = await getAllPressItems();
+  const [pressItems, allProjects, instagramPosts] = await Promise.all([
+    getAllPressItems(),
+    getAllProjects(),
+    getInstagramPosts(),
+  ]);
+  const featuredProjects = allProjects
+    .slice(0, 3)
+    .map(({ slug, name, location, cover }) => ({
+      slug,
+      name,
+      location: location ?? null,
+      cover,
+    }));
 
   return (
     <>
@@ -42,8 +56,8 @@ export default async function Home() {
       <HeroQuoteTransition />
       <Quote />
       <About />
-      <Projects />
-      <Instagram />
+      <Projects projects={featuredProjects} />
+      <Instagram posts={instagramPosts} />
       <Press items={pressItems} />
       <Footer />
     </>

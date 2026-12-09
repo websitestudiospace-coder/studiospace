@@ -4,7 +4,6 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { PROJECTS as PROJECT_DATA } from "@/data/projects";
 import Button from "@/components/ui/Button";
 import ProjectCard from "@/components/projects/ProjectCard";
 import useReducedMotion from "@/hooks/useReducedMotion";
@@ -17,18 +16,10 @@ if (typeof window !== "undefined") {
 const CREAM = "#F7EFE4";
 const INK = "#2B2622";
 
-// Curated images for the three featured cards. Each is a copy of a photo from
-// that project's gallery (project-2 = Neo Colonial #3, project-3 = Modern
-// Organic #2, project-1 = Modern Classical #8) -- keep names and images
-// paired. Slugs are looked up by name from @/data/projects.
-const PROJECTS = [
-  { name: "The Neo Colonial Home", image: "/images/projects/project-2.jpg" },
-  { name: "The Modern Organic Home", image: "/images/projects/project-3.jpg" },
-  { name: "The Modern Classical Home", image: "/images/projects/project-1.jpg" },
-].map((project) => {
-  const data = PROJECT_DATA.find((p) => p.name === project.name);
-  return { ...project, slug: data?.slug ?? "", location: data?.location ?? null };
-});
+const CURATED_IMAGES = {
+  "the-modern-organic-home": "/images/projects/project-3.jpg",
+  "the-modern-classical-home": "/images/projects/project-1.jpg",
+};
 
 // Heading + "See All" row; the first two steps of the pinned timeline.
 function ProjectsHeader({ headingRef, seeAllRef }) {
@@ -60,19 +51,19 @@ function ProjectsHeader({ headingRef, seeAllRef }) {
   );
 }
 
-function ProjectsGrid({ cardRefs, ctaRef }) {
+function ProjectsGrid({ projects, cardRefs, ctaRef }) {
   return (
     <>
       {/* Single column on mobile (the pinned sequence is desktop-only). */}
       <div className="grid grid-cols-1 gap-8 md:grid-cols-3 md:gap-8">
         {/* Same card component as the /projects listing. */}
-        {PROJECTS.map((project, i) => (
+        {projects.map((project, i) => (
           <ProjectCard
-            key={project.name}
+            key={project.slug || project.name}
             href={project.slug ? `/projects/${project.slug}` : "/projects"}
             name={project.name}
             location={project.location}
-            image={project.image}
+            image={CURATED_IMAGES[project.slug] ?? project.cover}
             // Only the first card is loaded eagerly.
             priority={i === 0}
             cardRef={(el) => {
@@ -93,7 +84,7 @@ function ProjectsGrid({ cardRefs, ctaRef }) {
   );
 }
 
-export default function Projects() {
+export default function Projects({ projects = [] }) {
   const sectionRef = useRef(null);
   const headingRef = useRef(null);
   const seeAllRef = useRef(null);
@@ -232,7 +223,7 @@ export default function Projects() {
       >
         <div className="mx-auto w-full max-w-[1100px]">
           <ProjectsHeader headingRef={headingRef} seeAllRef={seeAllRef} />
-          <ProjectsGrid cardRefs={cardRefs} ctaRef={ctaRef} />
+          <ProjectsGrid projects={projects} cardRefs={cardRefs} ctaRef={ctaRef} />
         </div>
       </section>
     );
@@ -246,7 +237,7 @@ export default function Projects() {
       >
         <div className="mx-auto w-full max-w-[1100px]">
           <ProjectsHeader headingRef={headingRef} seeAllRef={seeAllRef} />
-          <ProjectsGrid cardRefs={cardRefs} ctaRef={ctaRef} />
+          <ProjectsGrid projects={projects} cardRefs={cardRefs} ctaRef={ctaRef} />
         </div>
       </div>
     </section>
