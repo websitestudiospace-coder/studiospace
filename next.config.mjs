@@ -11,7 +11,7 @@ const cspHeader = `
   default-src 'self';
   script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ""};
   style-src 'self' 'unsafe-inline';
-  img-src 'self' blob: data: https://res.cloudinary.com https://cdn.sanity.io https://www.google.com https://*.gstatic.com;
+  img-src 'self' blob: data: https://res.cloudinary.com https://cdn.sanity.io https://www.google.com https://*.gstatic.com https://behold.pictures https://*.behold.pictures https://*.cdninstagram.com https://*.fbcdn.net;
   media-src 'self' https://res.cloudinary.com https://studiospace.co.in https://*.studiospace.co.in;
   font-src 'self';
   frame-src 'none';
@@ -65,6 +65,10 @@ const nextConfig = {
     remotePatterns: [
       { protocol: "https", hostname: "cdn.sanity.io" },
       { protocol: "https", hostname: "res.cloudinary.com" },
+      { protocol: "https", hostname: "behold.pictures" },
+      { protocol: "https", hostname: "**.behold.pictures" },
+      { protocol: "https", hostname: "**.cdninstagram.com" },
+      { protocol: "https", hostname: "**.fbcdn.net" },
     ],
   },
   async headers() {

@@ -17,19 +17,6 @@ const INK = "#2B2622";
 const HANDLE = "studio_sp_ace";
 const INSTAGRAM_URL = "https://instagram.com/studio_sp_ace";
 
-// isVideo / isCarousel drive the reel and carousel overlays (supported,
-// though none of the current posts use them).
-const POSTS = [
-  { image: "/images/instagram/post-1.jpg", isVideo: false, isCarousel: false },
-  { image: "/images/instagram/post-2.jpg", isVideo: false, isCarousel: false },
-  { image: "/images/instagram/post-3.jpg", isVideo: false, isCarousel: false },
-  { image: "/images/instagram/post-4.jpg", isVideo: false, isCarousel: false },
-  { image: "/images/instagram/post-5.jpg", isVideo: false, isCarousel: false },
-  { image: "/images/instagram/post-6.jpg", isVideo: false, isCarousel: false },
-  { image: "/images/instagram/post-7.jpg", isVideo: false, isCarousel: false },
-  { image: "/images/instagram/post-8.jpg", isVideo: false, isCarousel: false },
-];
-
 function CarouselIcon() {
   return (
     <svg
@@ -109,16 +96,22 @@ function ProfileRow({ profileRef }) {
   );
 }
 
-function PostGrid({ gridWrapRef, gridRefs, colorLayerRefs, canHover }) {
+function PostGrid({ posts, gridWrapRef, gridRefs, colorLayerRefs, canHover }) {
+  const desktopCols = posts.length <= 6 ? "md:grid-cols-3" : "md:grid-cols-4";
+  const imageSizes =
+    posts.length <= 6
+      ? "(max-width: 768px) 50vw, 33vw"
+      : "(max-width: 768px) 50vw, 25vw";
+
   return (
     <div
       ref={gridWrapRef}
-      className="relative mt-8 grid grid-cols-2 gap-2 md:mt-10 md:grid-cols-4 md:gap-4"
+      className={`relative mt-8 grid grid-cols-2 gap-2 md:mt-10 ${desktopCols} md:gap-4`}
     >
-      {POSTS.map((post, i) => (
+      {posts.map((post, i) => (
         <a
-          key={post.image}
-          href={INSTAGRAM_URL}
+          key={post.id || post.image}
+          href={post.permalink || INSTAGRAM_URL}
           target="_blank"
           rel="noopener noreferrer"
           ref={(el) => {
@@ -129,9 +122,9 @@ function PostGrid({ gridWrapRef, gridRefs, colorLayerRefs, canHover }) {
           <div className="absolute inset-0 transition-transform duration-200 ease-out group-hover:scale-[1.04]">
             <Image
               src={post.image}
-              alt={`${HANDLE} Instagram post ${i + 1}`}
+              alt={post.alt || `${HANDLE} Instagram post ${i + 1}`}
               fill
-              sizes="(max-width: 768px) 50vw, 25vw"
+              sizes={imageSizes}
               className="object-cover"
               style={canHover ? { filter: "grayscale(1) brightness(0.78)" } : undefined}
             />
@@ -154,7 +147,7 @@ function PostGrid({ gridWrapRef, gridRefs, colorLayerRefs, canHover }) {
                   src={post.image}
                   alt=""
                   fill
-                  sizes="(max-width: 768px) 50vw, 25vw"
+                  sizes={imageSizes}
                   className="object-cover"
                 />
               </div>
@@ -188,7 +181,7 @@ function FollowButton({ followRef, transitionReady }) {
   );
 }
 
-export default function Instagram() {
+export default function Instagram({ posts = [] }) {
   const sectionRef = useRef(null);
   const profileRef = useRef(null);
   const gridRefs = useRef([]);
@@ -354,6 +347,7 @@ export default function Instagram() {
       <div className="mx-auto w-full max-w-[1100px]">
         <ProfileRow profileRef={profileRef} />
         <PostGrid
+          posts={posts}
           gridWrapRef={gridWrapRef}
           gridRefs={gridRefs}
           colorLayerRefs={colorLayerRefs}
