@@ -3,6 +3,12 @@
 // @/lib/press.
 export const PRESS_ITEMS = [
   {
+    publication: "Architectural Digest India",
+    date: "December 2026",
+    headline: "Inside a Hyderabad home where family memories shape the interiors",
+    url: "https://www.architecturaldigest.in/story/inside-a-hyderabad-home-where-family-memories-shape-the-interiors/",
+  },
+  {
     publication: "Architecture+Design",
     // Byline: "PUBLISHED: APR 08, 2026 03:57 PM"
     date: "April 2026",
